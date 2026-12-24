@@ -1111,11 +1111,17 @@
         }
       });
 
+      const memorySectionEl = sectionEl.querySelector(".memory-lane-section");
       const polaroidTrack = sectionEl.querySelector("#polaroid-track");
       const memoryDots = Array.from(sectionEl.querySelectorAll("[data-mem-dot]"));
       const polaroidSlides = Array.from(sectionEl.querySelectorAll(".polaroid-slide"));
       if (polaroidTrack && polaroidSlides.length) {
+        let currentMemIdx = 0;
+        let autoSwipeTimer = null;
+        let isMemoryVisible = false;
+
         const setActiveSlide = (activeIdx) => {
+          currentMemIdx = activeIdx;
           polaroidSlides.forEach((s, i) => s.classList.toggle("is-active", i === activeIdx));
           memoryDots.forEach((d, i) => d.classList.toggle("is-active", i === activeIdx));
         };
@@ -1126,6 +1132,22 @@
           const left = target.offsetLeft - (polaroidTrack.clientWidth - target.clientWidth) / 2;
           polaroidTrack.scrollTo({ left, behavior: "smooth" });
           setActiveSlide(idx);
+        };
+
+        const stopAutoSwipe = () => {
+          if (autoSwipeTimer) {
+            clearInterval(autoSwipeTimer);
+            autoSwipeTimer = null;
+          }
+        };
+
+        const startAutoSwipe = () => {
+          stopAutoSwipe();
+          if (!isMemoryVisible || polaroidSlides.length < 2) return;
+          autoSwipeTimer = setInterval(() => {
+            const nextIdx = (currentMemIdx + 1) % polaroidSlides.length;
+            scrollToSlide(nextIdx);
+          }, 2500);
         };
 
         let scrollRaf = null;
@@ -1153,11 +1175,42 @@
         );
 
         memoryDots.forEach((dot, idx) => {
-          dot.addEventListener("click", () => scrollToSlide(idx));
+          dot.addEventListener("click", () => {
+            scrollToSlide(idx);
+            startAutoSwipe();
+          });
         });
         polaroidSlides.forEach((slide, idx) => {
-          slide.addEventListener("click", () => scrollToSlide(idx));
+          slide.addEventListener("click", () => {
+            scrollToSlide(idx);
+            startAutoSwipe();
+          });
         });
+
+        polaroidTrack.addEventListener("touchstart", stopAutoSwipe, { passive: true });
+        polaroidTrack.addEventListener("pointerdown", stopAutoSwipe, { passive: true });
+        polaroidTrack.addEventListener("touchend", () => startAutoSwipe(), { passive: true });
+        polaroidTrack.addEventListener("pointerup", () => startAutoSwipe(), { passive: true });
+
+        if ("IntersectionObserver" in window && memorySectionEl) {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                isMemoryVisible = entry.isIntersecting;
+                if (isMemoryVisible) {
+                  startAutoSwipe();
+                } else {
+                  stopAutoSwipe();
+                }
+              });
+            },
+            { threshold: 0.3 }
+          );
+          observer.observe(memorySectionEl);
+        } else {
+          isMemoryVisible = true;
+          startAutoSwipe();
+        }
       }
 
       // Interactive Foldable Birthday Card open/close
