@@ -1147,7 +1147,7 @@
           autoSwipeTimer = setInterval(() => {
             const nextIdx = (currentMemIdx + 1) % polaroidSlides.length;
             scrollToSlide(nextIdx);
-          }, 2500);
+          }, 1600);
         };
 
         let scrollRaf = null;
