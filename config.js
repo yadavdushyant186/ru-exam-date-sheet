@@ -149,14 +149,17 @@ window.BIRTHDAY_CONFIG = {
         { src: "media/photos/memory-2.jpg", alt: "Cute sleepy Baachi" },
         { src: "media/photos/memory-3.jpg", alt: "Riddhima with glasses" },
         { src: "media/photos/memory-4.jpg", alt: "Basketball champion Baachi" },
-        { src: "media/photos/memory-5.jpg", alt: "Freshers day memory together" },
         { src: "media/photos/memory-6.jpg", alt: "Trip stairs candid smile" },
         { src: "media/photos/memory-7.jpg", alt: "Toothpaste goofy grin", pos: "18% center" },
         { src: "media/photos/memory-8.jpg", alt: "Cute pout with glasses" },
         { src: "media/photos/memory-9.jpg", alt: "Little baby Baachi", pos: "25% center" },
         { src: "media/photos/memory-10.jpg", alt: "Childhood cute smile" },
         { src: "media/photos/memory-11.jpg", alt: "Classroom sweet look" },
-        { src: "media/photos/memory-12.jpg", alt: "Funny mustache filter together" }
+        { src: "media/photos/memory-12.jpg", alt: "Funny mustache filter together" },
+        { src: "media/photos/memory-13.jpg", alt: "Helmet ride goofy smile" },
+        { src: "media/photos/memory-14.jpg", alt: "Holding sunflower bouquet", pos: "42% center" },
+        { src: "media/photos/memory-15.jpg", alt: "Sunset beach glow", pos: "center 25%" },
+        { src: "media/photos/memory-16.jpg", alt: "Mountain hilltop breeze", pos: "center 30%" }
       ]
     },
     finalClosing: {
