@@ -473,7 +473,6 @@
               tabindex="0"
               aria-label="Open ${escapeHtml(vid.epNumber)} ${escapeHtml(vid.title)}"
             >
-              <div class="cover-emoji">${escapeHtml(vid.coverEmoji || "🎬✨")}</div>
               <span class="video-badge-inline">${escapeHtml(vid.epNumber)}</span>
               <h3 class="cover-title">${escapeHtml(vid.title)}</h3>
               <p class="cover-caption">${escapeHtml(vid.caption)}</p>
