@@ -83,7 +83,7 @@ window.BIRTHDAY_CONFIG = {
         epNumber: "3.",
         coverEmoji: "😎⚡",
         coverAccent: "linear-gradient(145deg, rgba(46, 46, 50, 0.9), rgba(26, 26, 29, 0.95))",
-        title: "MUJHE PANGA MAT LE LENA KABHI",
+        title: "MUJHSE PANGA MAT LE LENA KABHI",
         caption: "kisi ko pata nhi but hamri baachi ,baachi se zayada chota don hai  koi kabhi bhid mat lena iss se",
         videoSrc: "media/videos/mujhe-panga-mat-le-lena-kabhi.mp4",
         durationLabel: "0:07 • 1080p HD"
