@@ -248,6 +248,56 @@
     document.title = `🎂 Happy Birthday ${cfg.recipientName}! • ${cfg.series.showTitle}`;
     renderAllSections();
 
+    const entranceGate = document.getElementById("entrance-gate");
+    const entranceTitle = document.getElementById("entrance-title");
+    if (entranceTitle) {
+      entranceTitle.textContent = `Happy Birthday ${cfg.recipientName}`;
+    }
+
+    // If audio is not yet playing (standard on iPhone Safari before first tap), show 1-tap entrance card
+    if (entranceGate && bgAudio && bgAudio.paused && !userMutedMusic) {
+      entranceGate.classList.remove("hidden", "is-entering");
+      let entered = false;
+      const enterSurprise = () => {
+        if (entered) return;
+        entered = true;
+        userMutedMusic = false;
+        pausedForMedia = false;
+
+        // Synchronously trigger audio.play() inside click/tap so iOS Safari unlocks Darasal immediately
+        try {
+          bgAudio.volume = 0.42;
+          const playPromise = bgAudio.play();
+          if (playPromise && typeof playPromise.then === "function") {
+            playPromise.then(() => setMusicUi(true)).catch(() => {});
+          }
+        } catch {
+          // Ignore sync playback errors
+        }
+        startBackgroundMusic(false);
+
+        entranceGate.classList.add("is-entering");
+        setTimeout(() => {
+          entranceGate.classList.add("hidden");
+          entranceGate.classList.remove("is-entering");
+        }, 460);
+
+        playOpeningEffect();
+        if (celebrate) {
+          launchConfetti(120);
+        }
+      };
+
+      entranceGate.addEventListener("click", enterSurprise, { once: true });
+      entranceGate.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          enterSurprise();
+        }
+      });
+      return;
+    }
+
     playOpeningEffect();
     if (celebrate) {
       launchConfetti(120);
@@ -1458,7 +1508,7 @@
       if (
         e.target &&
         e.target.closest &&
-        e.target.closest("#music-toggle-btn, #lock-music-btn, #music-float-btn, .video-cover-face, video")
+        e.target.closest("#music-toggle-btn, #lock-music-btn, #music-float-btn, #entrance-gate, .video-cover-face, video")
       ) {
         return;
       }

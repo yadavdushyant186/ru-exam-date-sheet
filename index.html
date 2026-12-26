@@ -18,11 +18,23 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=43" />
+  <link rel="stylesheet" href="styles.css?v=44" />
 </head>
 <body>
   <!-- Fullscreen animated particles & confetti canvas -->
   <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- 1-Tap Birthday Entrance Card (unlocks iOS/mobile audio the instant the gift opens) -->
+  <div id="entrance-gate" class="entrance-gate hidden" role="button" tabindex="0" aria-label="Tap to open Riddhima's birthday gift">
+    <div class="entrance-card">
+      <div class="entrance-glow" aria-hidden="true"></div>
+      <div class="entrance-gift" aria-hidden="true">🎁</div>
+      <span class="entrance-badge">27 DECEMBER • FOR BAACHI</span>
+      <h2 id="entrance-title" class="entrance-title">Happy Birthday Riddhima</h2>
+      <p class="entrance-sub">Turn your volume up — something special is waiting inside</p>
+      <span class="entrance-btn">Open Your Gift ✨</span>
+    </div>
+  </div>
 
   <!-- Grand Premiere Opening Curtain Overlay -->
   <div id="opening-curtain" class="opening-curtain hidden" aria-hidden="true">
@@ -174,7 +186,7 @@
   </div>
 
   <!-- Scripts -->
-  <script src="config.js?v=43"></script>
-  <script src="app.js?v=43"></script>
+  <script src="config.js?v=44"></script>
+  <script src="app.js?v=44"></script>
 </body>
 </html>
