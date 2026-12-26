@@ -252,6 +252,7 @@
 
     document.title = `🎂 Happy Birthday ${cfg.recipientName}! • ${cfg.series.showTitle}`;
     renderAllSections();
+    initSiteWideBackgroundMusic();
 
     const entranceGate = document.getElementById("entrance-gate");
     const entranceTitle = document.getElementById("entrance-title");
@@ -1537,11 +1538,15 @@
   const floatMusicBtn = document.getElementById("music-float-btn");
   if (floatMusicBtn) floatMusicBtn.addEventListener("click", handleMusicToggleClick);
 
+  let musicControllerStarted = false;
+
   function initSiteWideBackgroundMusic() {
+    if (musicControllerStarted || !isUnlocked) return;
+    musicControllerStarted = true;
     setMusicUi(!bgAudio.paused);
 
     const tryAutoPlay = async () => {
-      if (userMutedMusic || pausedForMedia || customMusicUnavailable) return false;
+      if (!isUnlocked || userMutedMusic || pausedForMedia || customMusicUnavailable) return false;
       const anyVideoPlaying = Array.from(document.querySelectorAll("video")).some((v) => !v.paused && !v.ended);
       if (anyVideoPlaying) return false;
       await startBackgroundMusic(true);
@@ -1570,7 +1575,7 @@
       ) {
         return;
       }
-      if (userMutedMusic || pausedForMedia || customMusicUnavailable) return;
+      if (!isUnlocked || userMutedMusic || pausedForMedia || customMusicUnavailable) return;
       const anyVideoPlaying = Array.from(document.querySelectorAll("video")).some((v) => !v.paused && !v.ended);
       if (anyVideoPlaying) return;
       const p = startBackgroundMusic(true);
@@ -1996,7 +2001,6 @@
 
   checkUrlPreview();
   populateStaticCopy();
-  initSiteWideBackgroundMusic();
   if ("speechSynthesis" in window) {
     window.speechSynthesis.getVoices();
   }
