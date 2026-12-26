@@ -579,6 +579,7 @@
             (digit, i) =>
               `<button class="candle candle-digit ${blownClass}" type="button" data-candle-idx="${i}" aria-label="Blow out candle ${escapeHtml(digit)}">
                 <span class="candle-flame"></span>
+                <span class="candle-smoke" aria-hidden="true"><i></i><i></i><i></i></span>
                 <span class="candle-wick"></span>
                 <span class="candle-numeral">${escapeHtml(digit)}</span>
               </button>`
@@ -587,6 +588,7 @@
       : Array.from({ length: Math.max(1, Math.min(25, Number(cfg.series.cakeCandles) || 5)) }, (_, i) => {
           return `<button class="candle ${blownClass}" type="button" data-candle-idx="${i}" aria-label="Blow out candle ${i + 1}">
                     <span class="candle-flame"></span>
+                    <span class="candle-smoke" aria-hidden="true"><i></i><i></i><i></i></span>
                   </button>`;
         }).join("");
 
@@ -1206,6 +1208,42 @@
           cakeStatus.textContent = "";
         }
       });
+
+      // Automatically blow out the 19 candles (with rising smoke & cake cut) when cake scrolls into view
+      if (cakeStageEl && candles.length) {
+        let cakeAutoBlowDone = savedState.candlesBlown;
+        let cakeAutoBlowTimer = null;
+        const triggerAutoBlow = () => {
+          if (cakeAutoBlowDone) return;
+          const anyLit = candles.some((c) => !c.classList.contains("blown"));
+          if (!anyLit) {
+            cakeAutoBlowDone = true;
+            return;
+          }
+          cakeAutoBlowDone = true;
+          candles.forEach((c) => c.classList.add("blown"));
+          checkAllBlown();
+        };
+
+        if ("IntersectionObserver" in window) {
+          const cakeObserver = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting && !cakeAutoBlowDone) {
+                  if (!cakeAutoBlowTimer) {
+                    cakeAutoBlowTimer = setTimeout(triggerAutoBlow, 950);
+                  }
+                } else if (!entry.isIntersecting && cakeAutoBlowTimer) {
+                  clearTimeout(cakeAutoBlowTimer);
+                  cakeAutoBlowTimer = null;
+                }
+              });
+            },
+            { threshold: 0.45 }
+          );
+          cakeObserver.observe(cakeStageEl);
+        }
+      }
 
       const memorySectionEl = sectionEl.querySelector(".memory-lane-section");
       const polaroidTrack = sectionEl.querySelector("#polaroid-track");
