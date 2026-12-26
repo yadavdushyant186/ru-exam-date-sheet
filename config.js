@@ -60,7 +60,7 @@ window.BIRTHDAY_CONFIG = {
     items: [
       {
         id: "ep-1",
-        epNumber: "1. Ep.",
+        epNumber: "1.",
         coverEmoji: "💃✨",
         coverAccent: "linear-gradient(145deg, rgba(46, 46, 50, 0.9), rgba(26, 26, 29, 0.95))",
         title: "HUM HAI DANCE KE DEEWANE",
