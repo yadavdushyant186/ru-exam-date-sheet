@@ -18,7 +18,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=53" />
+  <link rel="stylesheet" href="styles.css?v=54" />
 </head>
 <body>
   <!-- Fullscreen animated particles & confetti canvas -->
@@ -48,8 +48,8 @@
     </div>
   </div>
 
-  <!-- Background audio element (preloads silently; plays only after site unlocks at midnight) -->
-  <audio id="bg-audio" src="media/audio/darasal.mp3" loop preload="auto" playsinline></audio>
+  <!-- Background audio element (no src until countdown ends and site unlocks at midnight) -->
+  <audio id="bg-audio" loop preload="none" playsinline></audio>
 
   <!-- ===================================================================
        1. LIVE MIDNIGHT LOCK SCREEN (Shown before 27 Dec 00:00)
@@ -172,7 +172,7 @@
   </div>
 
   <!-- Scripts -->
-  <script src="config.js?v=53"></script>
-  <script src="app.js?v=53"></script>
+  <script src="config.js?v=54"></script>
+  <script src="app.js?v=54"></script>
 </body>
 </html>

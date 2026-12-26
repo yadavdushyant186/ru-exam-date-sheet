@@ -270,16 +270,7 @@
         userMutedMusic = false;
         pausedForMedia = false;
 
-        // Synchronously trigger audio.play() inside click/tap so iOS Safari unlocks Darasal immediately
-        try {
-          bgAudio.volume = 0.42;
-          const playPromise = bgAudio.play();
-          if (playPromise && typeof playPromise.then === "function") {
-            playPromise.then(() => setMusicUi(true)).catch(() => {});
-          }
-        } catch {
-          // Ignore sync playback errors
-        }
+        // Synchronously trigger audio.play() via startBackgroundMusic so iOS Safari unlocks Darasal immediately
         startBackgroundMusic(false);
 
         entranceGate.classList.add("is-entering");
@@ -313,6 +304,7 @@
   function showLockScreenPreview() {
     forceLockView = true;
     isUnlocked = false;
+    pauseBackgroundMusic();
     seriesApp.classList.add("hidden");
     lockScreen.classList.remove("hidden");
     updateCountdown();
@@ -1444,7 +1436,7 @@
   let bgAudioInitialized = false;
 
   async function startBackgroundMusic(isAuto = false) {
-    if (userMutedMusic) return;
+    if (!isUnlocked || userMutedMusic) return;
     const customTrack = cfg.series.backgroundMusic && cfg.series.backgroundMusic.trim();
 
     if (customTrack && !customMusicUnavailable) {
