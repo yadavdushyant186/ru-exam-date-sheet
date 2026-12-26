@@ -463,9 +463,8 @@
         const count = getReactionCount(vid.id);
         const hasRealVideo = Boolean(vid.videoSrc && vid.videoSrc.trim());
         const coverBg = vid.coverAccent || "linear-gradient(145deg, rgba(255,107,157,0.3), rgba(24,16,39,0.95))";
-        const preloadAttr = idx === 0 ? "auto" : "metadata";
         return `
-          <article class="video-card" data-video-card="${escapeHtml(vid.id)}">
+          <article class="video-card" data-video-card="${escapeHtml(vid.id)}" data-video-src="${escapeHtml(vid.videoSrc || "")}">
             <!-- Cover Box Face (Video is hidden inside until clicked!) -->
             <div
               class="video-cover-face"
@@ -492,10 +491,11 @@
               <div class="video-wrap">
                 ${
                   hasRealVideo
-                    ? `<video controls playsinline preload="${preloadAttr}">
-                         <source src="${escapeHtml(vid.videoSrc)}" type="video/mp4" />
-                         Your browser does not support HTML5 video.
-                       </video>`
+                    ? idx === 0
+                      ? `<video id="episode-player" controls playsinline webkit-playsinline preload="auto" src="${escapeHtml(vid.videoSrc)}">
+                           Your browser does not support HTML5 video.
+                         </video>`
+                      : ""
                     : `<div style="padding:48px 20px;text-align:center;">
                          <div style="font-size:2.4rem;margin-bottom:8px;">🎬✨</div>
                          <strong>${escapeHtml(vid.title)}</strong>
@@ -640,7 +640,7 @@
           ${
             hasPandaVideo
               ? `<div class="panda-video-wrap">
-                   <video id="panda-wish-video" controls playsinline preload="metadata">
+                   <video id="panda-wish-video" controls playsinline webkit-playsinline preload="metadata">
                      <source src="${escapeHtml(panda.videoSrc)}" type="video/mp4" />
                      Your browser does not support HTML5 video.
                    </video>
@@ -780,27 +780,72 @@
 
     let isAdvancingEpisode = false;
     const videoCards = Array.from(sectionEl.querySelectorAll(".video-card"));
+    const episodePlayer = sectionEl.querySelector("#episode-player");
+    const prefetchedUrls = new Set();
+
+    const prefetchNextEpisode = (fromCard) => {
+      const idx = videoCards.indexOf(fromCard);
+      if (idx < 0) return;
+      for (let i = idx + 1; i < videoCards.length; i++) {
+        const nextSrc = (videoCards[i].dataset.videoSrc || "").trim();
+        if (nextSrc) {
+          if (!prefetchedUrls.has(nextSrc)) {
+            prefetchedUrls.add(nextSrc);
+            fetch(nextSrc).catch(() => {});
+          }
+          break;
+        }
+      }
+    };
+
+    const loadCardIntoPlayer = (card) => {
+      if (!episodePlayer || !card) return;
+      const src = (card.dataset.videoSrc || "").trim();
+      const wrap = card.querySelector(".video-wrap");
+      if (!src || !wrap) return;
+      if (episodePlayer.parentElement !== wrap) {
+        wrap.innerHTML = "";
+        wrap.appendChild(episodePlayer);
+      }
+      if (episodePlayer.getAttribute("src") !== src) {
+        episodePlayer.setAttribute("src", src);
+        episodePlayer.load();
+      }
+      episodePlayer.currentTime = 0;
+    };
 
     // Title Cover Boxes: reveal hidden video inside the box on click
     videoCards.forEach((card) => {
       const cover = card.querySelector(".video-cover-face");
       const closeBtn = card.querySelector(".close-video-btn");
-      const vid = card.querySelector("video");
+      const src = (card.dataset.videoSrc || "").trim();
 
       const openCover = () => {
         isAdvancingEpisode = true;
-        episodeStageEl.querySelectorAll("video").forEach((other) => {
-          if (other !== vid) other.pause();
-        });
+        const pandaVid = episodeStageEl.querySelector("#panda-wish-video");
+        if (pandaVid && !pandaVid.paused) pandaVid.pause();
+
         videoCards.forEach((otherCard) => {
           if (otherCard !== card) otherCard.classList.remove("is-open", "is-playing");
         });
         card.classList.add("is-open");
         launchConfetti(28);
-        if (vid) {
+
+        if (src && episodePlayer) {
+          // Bless background music silently inside this tap if not playing yet so it auto-resumes on iOS
+          if (bgAudio && bgAudio.paused && !userMutedMusic) {
+            try {
+              bgAudio.volume = 0.42;
+              bgAudio.muted = true;
+              bgAudio.play().catch(() => {});
+            } catch {
+              // Ignore sync play fallback
+            }
+          }
           pauseBackgroundMusicForMedia();
-          vid.currentTime = 0;
-          vid.play().catch(() => {});
+          loadCardIntoPlayer(card);
+          episodePlayer.play().catch(() => {});
+          prefetchNextEpisode(card);
         }
         isAdvancingEpisode = false;
       };
@@ -817,82 +862,75 @@
 
       if (closeBtn) {
         closeBtn.addEventListener("click", () => {
-          if (vid) vid.pause();
+          isAdvancingEpisode = true;
+          if (episodePlayer && card.contains(episodePlayer)) {
+            episodePlayer.pause();
+          }
           card.classList.remove("is-open", "is-playing");
+          isAdvancingEpisode = false;
           resumeBackgroundMusicAfterMedia();
         });
       }
     });
 
-    // Video pause/music coordination, zero-lag auto-advance & stage spotlight
-    const allStageVideos = episodeStageEl.querySelectorAll("video");
-    sectionEl.querySelectorAll("video").forEach((vid) => {
-      const card = vid.closest(".video-card");
-      vid.addEventListener("play", () => {
+    // Single blessed episode player: iOS-safe auto-advance 1..5 and auto-resume Darasal at end
+    if (episodePlayer) {
+      episodePlayer.addEventListener("play", () => {
         isAdvancingEpisode = true;
-        allStageVideos.forEach((other) => {
-          if (other !== vid) other.pause();
-        });
+        const pandaVid = episodeStageEl.querySelector("#panda-wish-video");
+        if (pandaVid && !pandaVid.paused) pandaVid.pause();
+
+        const activeCard = episodePlayer.closest(".video-card");
         episodeStageEl.querySelectorAll(".video-card").forEach((c) => c.classList.remove("is-playing"));
-        if (card) card.classList.add("is-playing");
+        if (activeCard) {
+          activeCard.classList.add("is-playing");
+          prefetchNextEpisode(activeCard);
+        }
         pauseBackgroundMusicForMedia();
         launchConfetti(24);
-
-        // Pre-buffer only the immediate next episode for zero-lag transition
-        const currentIndex = card ? videoCards.indexOf(card) : -1;
-        if (currentIndex >= 0) {
-          for (let i = currentIndex + 1; i < videoCards.length; i++) {
-            const upcomingVid = videoCards[i].querySelector("video");
-            if (upcomingVid) {
-              if (upcomingVid.preload !== "auto") {
-                upcomingVid.preload = "auto";
-              }
-              break;
-            }
-          }
-        }
-
         isAdvancingEpisode = false;
       });
-      vid.addEventListener("pause", () => {
-        if (card) card.classList.remove("is-playing");
-        if (!vid.ended && !isAdvancingEpisode) {
+
+      episodePlayer.addEventListener("pause", () => {
+        const activeCard = episodePlayer.closest(".video-card");
+        if (activeCard) activeCard.classList.remove("is-playing");
+        if (!episodePlayer.ended && !isAdvancingEpisode) {
           resumeBackgroundMusicAfterMedia();
         }
       });
-      vid.addEventListener("ended", () => {
-        if (card) card.classList.remove("is-playing");
+
+      episodePlayer.addEventListener("ended", () => {
+        const activeCard = episodePlayer.closest(".video-card");
+        if (activeCard) activeCard.classList.remove("is-playing");
         launchConfetti(40);
 
-        const currentIndex = card ? videoCards.indexOf(card) : -1;
+        const currentIndex = activeCard ? videoCards.indexOf(activeCard) : -1;
         let nextCard = null;
-        let nextVid = null;
         if (currentIndex >= 0) {
           for (let i = currentIndex + 1; i < videoCards.length; i++) {
-            const candidateVid = videoCards[i].querySelector("video");
-            if (candidateVid) {
+            if ((videoCards[i].dataset.videoSrc || "").trim()) {
               nextCard = videoCards[i];
-              nextVid = candidateVid;
               break;
             }
           }
         }
 
-        if (nextCard && nextVid) {
+        if (nextCard) {
           isAdvancingEpisode = true;
-          if (card) card.classList.remove("is-open", "is-playing");
+          if (activeCard) activeCard.classList.remove("is-open", "is-playing");
           nextCard.classList.add("is-open", "is-playing");
-          nextVid.currentTime = 0;
-          nextVid.play().catch(() => {});
+          loadCardIntoPlayer(nextCard);
+          episodePlayer.play().catch(() => {});
+          prefetchNextEpisode(nextCard);
           nextCard.scrollIntoView({ behavior: "smooth", block: "center" });
           isAdvancingEpisode = false;
         } else {
           // All episodes finished — tuck last cover and seamlessly resume Darasal!
-          if (card) card.classList.remove("is-open", "is-playing");
+          if (activeCard) activeCard.classList.remove("is-open", "is-playing");
           resumeBackgroundMusicAfterMedia();
         }
       });
-    });
+    }
 
     // Flip cards (Straight From My Heart)
     sectionEl.querySelectorAll(".flip-card").forEach((card) => {
@@ -929,7 +967,9 @@
         });
         pandaWishVideo.addEventListener("pause", () => {
           if (pandaStage) pandaStage.classList.remove("is-speaking");
-          resumeBackgroundMusicAfterMedia();
+          if (!pandaWishVideo.ended) {
+            resumeBackgroundMusicAfterMedia();
+          }
         });
         pandaWishVideo.addEventListener("ended", () => {
           if (pandaStage) pandaStage.classList.remove("is-speaking");
@@ -1369,10 +1409,18 @@
   }
 
   function pauseBackgroundMusicForMedia() {
-    if (isMusicPlaying || !bgAudio.paused) {
+    if (!userMutedMusic) {
       pausedForMedia = true;
     }
-    pauseBackgroundMusic();
+    // Keep bgAudio playing muted during videos on iOS Safari so unmuting on video end never loses audio focus
+    if (!bgAudio.paused) {
+      bgAudio.muted = true;
+      setMusicUi(false);
+    }
+    if (ambientLoopTimer) {
+      clearInterval(ambientLoopTimer);
+      ambientLoopTimer = null;
+    }
   }
 
   function resumeBackgroundMusicAfterMedia() {
@@ -1380,7 +1428,12 @@
     const anyVideoPlaying = Array.from(document.querySelectorAll("video")).some((v) => !v.paused && !v.ended);
     if (anyVideoPlaying) return;
     pausedForMedia = false;
-    startBackgroundMusic(true);
+    bgAudio.muted = false;
+    if (!bgAudio.paused) {
+      setMusicUi(true);
+    } else {
+      startBackgroundMusic(true);
+    }
   }
 
   let bgAudioInitialized = false;
@@ -1462,13 +1515,14 @@
   }
 
   function handleMusicToggleClick() {
-    if (isMusicPlaying || !bgAudio.paused) {
+    if (isMusicPlaying || (!bgAudio.paused && !bgAudio.muted)) {
       userMutedMusic = true;
       pausedForMedia = false;
       pauseBackgroundMusic();
     } else {
       userMutedMusic = false;
       pausedForMedia = false;
+      bgAudio.muted = false;
       startBackgroundMusic(false);
     }
   }
