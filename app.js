@@ -88,9 +88,15 @@
 
   async function syncServerTime() {
     if (location.protocol === "file:") return;
+    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timer = ctrl ? setTimeout(() => ctrl.abort(), 2500) : null;
     try {
       const before = Date.now();
-      const res = await fetch(location.href, { method: "HEAD", cache: "no-store" });
+      const res = await fetch(location.href, {
+        method: "HEAD",
+        cache: "no-store",
+        signal: ctrl ? ctrl.signal : undefined
+      });
       const dateHeader = res.headers.get("Date");
       if (!dateHeader) return;
       const serverMs = new Date(dateHeader).getTime();
@@ -100,6 +106,8 @@
       }
     } catch {
       // Fallback gracefully to device clock
+    } finally {
+      if (timer) clearTimeout(timer);
     }
   }
 
@@ -252,7 +260,6 @@
 
     document.title = `🎂 Happy Birthday ${cfg.recipientName}! • ${cfg.series.showTitle}`;
     renderAllSections();
-    initSiteWideBackgroundMusic();
 
     const entranceGate = document.getElementById("entrance-gate");
     const entranceTitle = document.getElementById("entrance-title");
@@ -260,8 +267,8 @@
       entranceTitle.textContent = `Happy Birthday ${cfg.recipientName}`;
     }
 
-    // If audio is not yet playing (standard on iPhone Safari before first tap), show 1-tap entrance card
-    if (entranceGate && bgAudio && bgAudio.paused && !userMutedMusic) {
+    // Show 1-tap entrance card before starting audio so iPhone Safari always displays the card and unlocks audio on tap
+    if (entranceGate && !isMusicPlaying && !userMutedMusic) {
       entranceGate.classList.remove("hidden", "is-entering");
       let entered = false;
       const enterSurprise = () => {
@@ -270,6 +277,7 @@
         userMutedMusic = false;
         pausedForMedia = false;
 
+        initSiteWideBackgroundMusic();
         // Synchronously trigger audio.play() via startBackgroundMusic so iOS Safari unlocks Darasal immediately
         startBackgroundMusic(false);
 
@@ -295,6 +303,7 @@
       return;
     }
 
+    initSiteWideBackgroundMusic();
     playOpeningEffect();
     if (celebrate) {
       launchConfetti(120);
@@ -1997,12 +2006,11 @@
     window.speechSynthesis.getVoices();
   }
 
-  syncServerTime().finally(() => {
-    if (isPreviewMode || getNowMs() >= unlockMs) {
-      unlockSite(getNowMs() >= unlockMs);
-    } else {
-      updateCountdown();
-    }
-    countdownInterval = setInterval(updateCountdown, 500);
-  });
+  if (isPreviewMode || getNowMs() >= unlockMs) {
+    unlockSite(getNowMs() >= unlockMs);
+  } else {
+    updateCountdown();
+  }
+  countdownInterval = setInterval(updateCountdown, 500);
+  syncServerTime();
 })();
