@@ -23,7 +23,7 @@ window.BIRTHDAY_CONFIG = {
 
   lockScreen: {
     badge: "THE RIDDHIMA SHOW • 27 DEC",
-    headline: "Ruko Zara, Baachi! 🎁",
+    headline: "iss se zayada kuch samjh nhi aaya karne ka",
     subheadline:
       "Your birthday surprise unlocks live at 12:00 AM on 27 December.",
     peekResponses: [
