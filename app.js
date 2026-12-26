@@ -1307,11 +1307,6 @@
     document.querySelectorAll(".music-label-sync").forEach((el) => {
       el.textContent = playing ? `${songTitle} • Playing` : userMutedMusic ? `${songTitle} • Muted` : `Play ${songTitle}`;
     });
-    const pill = document.getElementById("music-autoplay-pill");
-    if (pill) {
-      const shouldHide = playing || userMutedMusic || pausedForMedia || customMusicUnavailable;
-      pill.classList.toggle("hidden", shouldHide);
-    }
   }
 
   function pauseBackgroundMusic() {
@@ -1463,7 +1458,7 @@
       if (
         e.target &&
         e.target.closest &&
-        e.target.closest("#music-toggle-btn, #lock-music-btn, #music-float-btn, #music-autoplay-pill, video")
+        e.target.closest("#music-toggle-btn, #lock-music-btn, #music-float-btn, .video-cover-face, video")
       ) {
         return;
       }
@@ -1480,17 +1475,6 @@
     document.addEventListener("touchend", unlockOnGesture, { capture: true, passive: true });
     document.addEventListener("click", unlockOnGesture, { capture: true, passive: true });
     document.addEventListener("keydown", unlockOnGesture, { capture: true, passive: true });
-
-    const autoplayPill = document.getElementById("music-autoplay-pill");
-    if (autoplayPill) {
-      autoplayPill.addEventListener("click", () => {
-        userMutedMusic = false;
-        pausedForMedia = false;
-        startBackgroundMusic(false).then(() => {
-          if (!bgAudio.paused) removeGestureListeners();
-        });
-      });
-    }
   }
 
   // ========================================================================
