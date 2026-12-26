@@ -107,16 +107,6 @@ window.BIRTHDAY_CONFIG = {
         caption: "hum isse iss se zayada nhi gira sakte bilkul bhi",
         videoSrc: "media/videos/episode-5.mp4",
         durationLabel: "0:12 • 1080p HD"
-      },
-      {
-        id: "ep-6",
-        epNumber: "6.",
-        coverEmoji: "🌟💖",
-        coverAccent: "linear-gradient(145deg, rgba(42, 42, 46, 0.88), rgba(24, 24, 27, 0.94))",
-        title: "Episode 6 (Coming Next)",
-        caption: "Send your 6th video & title to add it right here.",
-        videoSrc: "",
-        durationLabel: "Slot 6"
       }
     ]
   },
