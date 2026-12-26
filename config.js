@@ -22,7 +22,7 @@ window.BIRTHDAY_CONFIG = {
   creatorPreviewKey: "preview27",
 
   lockScreen: {
-    badge: "THE RIDDHIMA SHOW • 27 DEC",
+    badge: "",
     headline: "iss se zayada kuch samjh nhi aaya karne ka",
     subheadline:
       "Your birthday surprise unlocks live at 12:00 AM on 27 December.",

@@ -126,7 +126,12 @@
   }
 
   function populateStaticCopy() {
-    document.getElementById("lock-badge").textContent = cfg.lockScreen.badge;
+    const lockBadgeEl = document.getElementById("lock-badge");
+    if (lockBadgeEl) {
+      const badgeText = (cfg.lockScreen.badge || "").trim();
+      lockBadgeEl.textContent = badgeText;
+      lockBadgeEl.classList.toggle("hidden", !badgeText);
+    }
     document.getElementById("lock-headline").textContent = cfg.lockScreen.headline;
     document.getElementById("lock-subheadline").textContent = cfg.lockScreen.subheadline;
 
