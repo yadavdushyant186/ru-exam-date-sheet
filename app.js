@@ -1193,11 +1193,22 @@
         });
       });
 
+      const blowCandlesSlowly = () => {
+        const unblown = candles.filter((c) => !c.classList.contains("blown"));
+        unblown.forEach((c, idx) => {
+          setTimeout(() => {
+            c.classList.add("blown");
+            if (idx === unblown.length - 1) {
+              setTimeout(checkAllBlown, 1400);
+            }
+          }, idx * 750);
+        });
+      };
+
       blowAllBtn.addEventListener("click", () => {
         const anyLit = candles.some((c) => !c.classList.contains("blown"));
         if (anyLit) {
-          candles.forEach((c) => c.classList.add("blown"));
-          checkAllBlown();
+          blowCandlesSlowly();
         } else {
           candles.forEach((c) => c.classList.remove("blown"));
           savedState.candlesBlown = false;
@@ -1209,7 +1220,7 @@
         }
       });
 
-      // Automatically blow out the 19 candles (with rising smoke & cake cut) when cake scrolls into view
+      // Automatically blow out the 19 candles slowly (with rising smoke & cake cut) when cake scrolls into view
       if (cakeStageEl && candles.length) {
         let cakeAutoBlowDone = savedState.candlesBlown;
         let cakeAutoBlowTimer = null;
@@ -1221,8 +1232,7 @@
             return;
           }
           cakeAutoBlowDone = true;
-          candles.forEach((c) => c.classList.add("blown"));
-          checkAllBlown();
+          blowCandlesSlowly();
         };
 
         if ("IntersectionObserver" in window) {
@@ -1231,7 +1241,7 @@
               entries.forEach((entry) => {
                 if (entry.isIntersecting && !cakeAutoBlowDone) {
                   if (!cakeAutoBlowTimer) {
-                    cakeAutoBlowTimer = setTimeout(triggerAutoBlow, 950);
+                    cakeAutoBlowTimer = setTimeout(triggerAutoBlow, 1200);
                   }
                 } else if (!entry.isIntersecting && cakeAutoBlowTimer) {
                   clearTimeout(cakeAutoBlowTimer);

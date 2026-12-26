@@ -1950,7 +1950,7 @@ body {
   background: radial-gradient(circle at 50% 70%, #ffffff 15%, #ffd166 55%, #ff7b00 100%);
   box-shadow: 0 0 18px #ffd166, 0 0 36px rgba(255, 140, 0, 0.7);
   animation: candleDimGlow 2.1s ease-in-out infinite;
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transition: opacity 1.8s ease-out, transform 1.8s ease-out;
 }
 
 .candle:nth-child(even) .candle-flame {
@@ -1967,9 +1967,35 @@ body {
 }
 
 .candle.blown .candle-flame {
-  animation: none;
-  opacity: 0;
-  transform: translateX(-50%) scale(0.2);
+  animation: candleSlowBlowOut 1.85s ease-out forwards;
+}
+
+@keyframes candleSlowBlowOut {
+  0% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1) rotate(0deg);
+    box-shadow: 0 0 18px #ffd166, 0 0 36px rgba(255, 140, 0, 0.7);
+  }
+  25% {
+    opacity: 0.85;
+    transform: translateX(-35%) scale(0.92, 0.82) rotate(14deg);
+    box-shadow: 0 0 12px #ffd166, 0 0 22px rgba(255, 140, 0, 0.45);
+  }
+  50% {
+    opacity: 0.55;
+    transform: translateX(-62%) scale(0.7, 0.65) rotate(-12deg);
+    box-shadow: 0 0 8px rgba(255, 190, 90, 0.5);
+  }
+  78% {
+    opacity: 0.24;
+    transform: translateX(-42%) scale(0.42, 0.4) rotate(8deg);
+    box-shadow: 0 0 4px rgba(255, 140, 0, 0.25);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.12);
+    box-shadow: none;
+  }
 }
 
 /* Curling smoke wisps rising from wick after candles are blown */
@@ -2002,19 +2028,19 @@ body {
 }
 
 .candle.blown .candle-smoke i:nth-child(1) {
-  animation: candleSmokeRise 2.8s ease-out 0.05s 2 forwards;
+  animation: candleSmokeRise 3.1s ease-out 0.9s 2 forwards;
 }
 
 .candle.blown .candle-smoke i:nth-child(2) {
   width: 13px;
   height: 20px;
-  animation: candleSmokeRiseLeft 3.1s ease-out 0.42s 2 forwards;
+  animation: candleSmokeRiseLeft 3.3s ease-out 1.3s 2 forwards;
 }
 
 .candle.blown .candle-smoke i:nth-child(3) {
   width: 11px;
   height: 18px;
-  animation: candleSmokeRiseRight 3.3s ease-out 0.85s 2 forwards;
+  animation: candleSmokeRiseRight 3.5s ease-out 1.75s 2 forwards;
 }
 
 @keyframes candleSmokeRise {
