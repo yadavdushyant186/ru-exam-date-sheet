@@ -1199,9 +1199,9 @@
           setTimeout(() => {
             c.classList.add("blown");
             if (idx === unblown.length - 1) {
-              setTimeout(checkAllBlown, 1400);
+              setTimeout(checkAllBlown, 650);
             }
-          }, idx * 750);
+          }, idx * 350);
         });
       };
 
@@ -1241,7 +1241,7 @@
               entries.forEach((entry) => {
                 if (entry.isIntersecting && !cakeAutoBlowDone) {
                   if (!cakeAutoBlowTimer) {
-                    cakeAutoBlowTimer = setTimeout(triggerAutoBlow, 1200);
+                    cakeAutoBlowTimer = setTimeout(triggerAutoBlow, 750);
                   }
                 } else if (!entry.isIntersecting && cakeAutoBlowTimer) {
                   clearTimeout(cakeAutoBlowTimer);
